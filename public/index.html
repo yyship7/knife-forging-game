@@ -6,6 +6,7 @@
 <title>锻一把刀</title>
 <meta name="claude:search" content="手机竖屏的锻刀解压游戏：先从五种真实刀具钢里选料，看火色和温度锻打，选水、油或铝板淬火，看回火色收火，磨亮后露出这种钢自己的表面，再切水果、劈竹子试刀。硬度、韧性、花纹由每一步的温度和一点运气决定，每把都不同。类似打铁、铸剑、锻造模拟类治愈游戏。">
 <meta name="description" content="手机竖屏的锻刀解压小游戏：选钢、烧红、锤打、淬火、回火、打磨、试刀。">
+<link rel="alternate" hreflang="en" href="en/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2316211f%27/%3E%3Cpath d=%27M8 21 24 5q2 9-9 18z%27 fill=%27%23dfe8e8%27/%3E%3Cpath d=%27m9 20 4 4-5 5-4-4z%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 <meta name="theme-color" content="#16211f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" media="print" onload="this.media='all'">
@@ -43,6 +44,7 @@ button:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
 #pick.show,#bath.show{opacity:1;visibility:visible}
 #pick h2,#bath h2{margin:0;font:400 34px/1.15 "Ma Shan Zheng","Kaiti SC","STKaiti",KaiTi,serif}
 #pick>p,#bath>p{margin:0 0 4px}
+#lang{display:none;position:absolute;right:14px;top:8px;padding:11px 0;min-height:44px;color:#ffc36b;font-size:16px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;min-height:58px;padding:8px 12px;border:0;border-radius:14px;background:#2b3c39;color:#fff6e6;font:inherit;text-align:left;align-items:center}
 .row:active{background:#3d534e}
 .row b{font-size:17px}.row small{font-size:13px;line-height:1.35;color:#d5e0d8}.row em{font-style:normal;font-size:13px;color:#ffc36b;white-space:nowrap}
@@ -61,7 +63,7 @@ button:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
   <button id="mute" aria-label="声音开关"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="no" d="M17 9.5l5 5m0-5l-5 5"/></svg></button>
   <div id="gauge"><div id="tube"></div><div id="band"></div><div id="magnet"></div><div id="needle"></div></div>
   <div id="bath"><h2>用什么淬火？</h2><p id="bathneed"></p><div id="baths" style="display:contents"></div></div>
-  <div id="pick"><h2>挑一块钢</h2><p>钢不同，火候不同，磨出来也不同。</p><div id="steels" style="display:contents"></div></div>
+  <div id="pick"><a id="lang" href="en/" lang="en">English</a><h2>挑一块钢</h2><p>钢不同，火候不同，磨出来也不同。</p><div id="steels" style="display:contents"></div></div>
   <div id="end"><h1 id="title"></h1><p id="sub"></p><div id="stats"></div><p id="log"></p><button id="again">再锻一把</button></div>
 </div>
 <script>
@@ -548,6 +550,7 @@ stage.addEventListener('touchend',()=>audio(),{passive:true});
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 const paintMute=()=>$('mute').classList.toggle('off',muted);paintMute();
 $('mute').onclick=()=>{muted=!muted;audio();if(master)master.gain.value=muted?0:.8;paintMute();try{localStorage.setItem('forge.muted',muted?'1':'0')}catch(e){}};
+if(location.hostname.endsWith('github.io'))$('lang').style.display='block'; // 只有网站版有两种语言
 $('again').onclick=()=>{audio();start()};
 $('steels').innerHTML=STEELS.map((s,i)=>`<button class="row" id="st-${s.id}"><canvas></canvas><b>${s.name}</b><em></em><small>${s.trait}</small></button>`).join('');
 STEELS.forEach(s=>$('st-'+s.id).onclick=()=>choose(s));
