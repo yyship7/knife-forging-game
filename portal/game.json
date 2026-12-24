@@ -1,1 +1,1 @@
-{ "id": "forge-a-knife", "page": "public/en/index.html", "saveKeys": ["forge.book", "forge.muted"] }
+{ "id": "forge-a-knife", "version": "1.1.0", "page": "public/en/index.html", "saveKeys": ["forge.book", "forge.muted"] }

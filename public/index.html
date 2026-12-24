@@ -452,6 +452,7 @@ const hint=x=>{if($('hint').textContent!==x)$('hint').textContent=x};
 const home=m=>({heat:{x:W/2,y:H*.5,a:0,k:.92},hammer:{x:W/2,y:H*.555,a:0,k:1},bath:{x:W/2,y:H*.40,a:0,k:.8},pick:{x:W/2,y:H*.5,a:0,k:.92},harden:{x:W/2,y:H*.5,a:0,k:.92},temper:{x:W/2,y:H*.46,a:0,k:.94},quench:{x:W/2,y:surface()-S*.33-6,a:Math.PI,k:.66},grind:{x:W/2,y:H*.555,a:0,k:1.04},cut:{x:W*.72,y:H*.76,a:.5,k:.62},show:{x:W*.5,y:H*.36,a:.34,k:Math.min(.56,W/S*.9)}})[m];
 function glide(to,dur=.75,done){const f={...pose};tween(dur,t=>{t=ease(t);for(const k in to)pose[k]=mix(f[k],to[k],t)},done)}
 function go(m){
+  if(window.Plat)window.Plat.levelStep(m);
   mode=m;modeT=0;idle=0;busy=true;down=false;soakT=0;blow=0;bandK='';
   const sc=sceneOf(m);if(sc!==scene){prev=scene;scene=sc;cross=0}
   $('gauge').classList.toggle('show',['heat','harden','temper'].includes(m));
@@ -463,7 +464,7 @@ function start(){ // 选钢
   $('end').classList.remove('show');$('say').classList.add('off');$('gauge').classList.remove('show');mode='pick';scene='heat';prev=null;cross=1;busy=true;Object.assign(pose,home('heat'));progress(0);bars.forEach(b=>b.style.width=0);
   drawPick();$('pick').classList.add('show');
 }
-function choose(st){steel=st;audio();if(window.Plat)window.Plat.play();$('pick').classList.remove('show');setShape(SHAPES[knife.shape]);resetBlade();tone(520,.5,.12);tone(1254,.35,.06);buzz(10);go('heat')}
+function choose(st){steel=st;audio();if(window.Plat){window.Plat.levelStart(made+1,'level',{steel:st.id});window.Plat.play()}$('pick').classList.remove('show');setShape(SHAPES[knife.shape]);resetBlade();tone(520,.5,.12);tone(1254,.35,.06);buzz(10);go('heat')}
 function askBath(){
   go('bath');$('bathneed').textContent=steel.crit<.2?`${steel.name}冷得慢也能淬硬。`:steel.crit<.4?`${steel.name}容易淬硬，冷太快反而会裂。`:steel.id==='1095'?'1095 必须冷得快。水出的刃纹最漂亮，油更保险。':`${steel.name}要冷得快，又怕太猛。`;
   $('baths').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('tip',made<2&&(steel.id==='aebl'?i===2:i===1)));$('bath').classList.add('show');
@@ -660,7 +661,7 @@ function finish(){
   busy=true;progress(1);mode='end';$('say').classList.add('off');chime();const k=knife,sc=k.score;
   if(k.chip)k.score=Math.max(20,k.score-6);
   made++;const old=best[steel.id]|0;best[steel.id]=Math.max(old,k.score);saveBook();grade();
-  if(window.Plat){window.Plat.stop();if(k.score>=92)window.Plat.happy()}
+  if(window.Plat){window.Plat.stop();window.Plat.levelEnd(true,{score:k.score});if(k.score>=92)window.Plat.happy()}
   const look=steel.id==='dam'?PATTERNS[k.pat]:steel.id==='1095'?(k.ham>.8?'水淬刃纹':k.ham?'淡刃纹':'没有刃纹'):steel.id==='5160'?'黑皮刀背':steel.id==='aebl'?'镜面':'拉丝面';
   $('sub').textContent=`${steel.name}，${look}${SHAPES[k.shape].n}，${WOODS[k.wood][0]}柄${old&&k.score>old?'，新纪录':''}。`;
   $('stats').innerHTML=[['硬度',(k.hrc-40)/27*100,k.hrc.toFixed(1)+' HRC'],['锋利',k.sharp,Math.round(k.sharp)],['耐用',k.keep,Math.round(k.keep)],['韧性',k.tough,Math.round(k.tough)],['防锈',k.rust,Math.round(k.rust)]].map(([n,v,s])=>`<span>${n}</span><i><b style="width:${clamp(v,3,100)}%"></b></i><span>${s}</span>`).join('');
