@@ -32,6 +32,7 @@ button:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
 #end h1{margin:0;font:400 44px/1.1 "Ma Shan Zheng","Kaiti SC","STKaiti",KaiTi,serif}
 #end p{margin:4px 0 10px;text-wrap:balance}
 #again{min-height:52px;padding:0 34px;border:0;border-radius:26px;background:#ffb347;color:#2a1a10;font-family:inherit;font-size:19px;font-weight:600}
+#bonus{display:block;margin:10px auto 0;min-height:44px;padding:0 24px;border:1px solid #ffb347;border-radius:22px;background:none;color:#ffd9a0;font:inherit}#bonus[hidden]{display:none}
 #again:active{transform:scale(.96)}
 #gauge{position:absolute;right:12px;top:24%;width:74px;height:40%;opacity:0;transition:opacity .3s;pointer-events:none}
 #gauge.show{opacity:1}
@@ -64,7 +65,7 @@ button:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
   <div id="gauge"><div id="tube"></div><div id="band"></div><div id="magnet"></div><div id="needle"></div></div>
   <div id="bath"><h2>用什么淬火？</h2><p id="bathneed"></p><div id="baths" style="display:contents"></div></div>
   <div id="pick"><a id="lang" href="en/" lang="en">English</a><h2>挑一块钢</h2><p>钢不同，火候不同，磨出来也不同。</p><div id="steels" style="display:contents"></div></div>
-  <div id="end"><h1 id="title"></h1><p id="sub"></p><div id="stats"></div><p id="log"></p><button id="again">再锻一把</button></div>
+  <div id="end"><h1 id="title"></h1><p id="sub"></p><div id="stats"></div><p id="log"></p><button id="again">再锻一把</button><button id="bonus" hidden>🎬 精修刀口 +5 分</button></div>
 </div>
 <script>
 {
@@ -460,7 +461,7 @@ function start(){ // 选钢
   $('end').classList.remove('show');$('say').classList.add('off');$('gauge').classList.remove('show');mode='pick';scene='heat';prev=null;cross=1;busy=true;Object.assign(pose,home('heat'));progress(0);bars.forEach(b=>b.style.width=0);
   drawPick();$('pick').classList.add('show');
 }
-function choose(st){steel=st;audio();$('pick').classList.remove('show');setShape(SHAPES[knife.shape]);resetBlade();tone(520,.5,.12);tone(1254,.35,.06);buzz(10);go('heat')}
+function choose(st){steel=st;audio();if(window.Plat)window.Plat.play();$('pick').classList.remove('show');setShape(SHAPES[knife.shape]);resetBlade();tone(520,.5,.12);tone(1254,.35,.06);buzz(10);go('heat')}
 function askBath(){
   go('bath');$('bathneed').textContent=steel.crit<.2?`${steel.name}冷得慢也能淬硬。`:steel.crit<.4?`${steel.name}容易淬硬，冷太快反而会裂。`:steel.id==='1095'?'1095 必须冷得快。水出的刃纹最漂亮，油更保险。':`${steel.name}要冷得快，又怕太猛。`;
   $('baths').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('tip',made<2&&(steel.id==='aebl'?i===2:i===1)));$('bath').classList.add('show');
@@ -551,7 +552,12 @@ document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 const paintMute=()=>$('mute').classList.toggle('off',muted);paintMute();
 $('mute').onclick=()=>{muted=!muted;audio();if(master)master.gain.value=muted?0:.8;paintMute();try{localStorage.setItem('forge.muted',muted?'1':'0')}catch(e){}};
 if(location.hostname.endsWith('github.io'))$('lang').style.display='block'; // 只有网站版有两种语言
-$('again').onclick=()=>{audio();start()};
+$('again').onclick=()=>{audio();if(window.Plat)window.Plat.next(start);else start()};
+// 平台版：看完广告精修刀口加 5 分，每把一次。网站版没有 Plat，按钮不出现
+const syncBonus=()=>{$('bonus').hidden=!(window.Plat&&window.Plat.canReward&&mode==='end'&&!knife.bonus&&knife.score<100)};
+if(window.Plat)window.Plat.onChange(syncBonus);
+$('bonus').onclick=()=>window.Plat.reward('master_polish',()=>{if(mode!=='end'||knife.bonus)return;knife.bonus=1;knife.score=Math.min(100,knife.score+5);best[steel.id]=Math.max(best[steel.id]|0,knife.score);saveBook();grade();syncBonus();chime();
+  tween(1,t=>{quality.sweep=mix(-.3,1.4,t)},()=>{quality.sweep=-1})});
 $('steels').innerHTML=STEELS.map((s,i)=>`<button class="row" id="st-${s.id}"><canvas></canvas><b>${s.name}</b><em></em><small>${s.trait}</small></button>`).join('');
 STEELS.forEach(s=>$('st-'+s.id).onclick=()=>choose(s));
 $('baths').innerHTML=BATHS.map(b=>`<button class="row" id="ba-${b.id}"><b>${b.name}</b><em></em><small>${b.trait}</small></button>`).join('');
@@ -644,17 +650,20 @@ function cutFruit(f,a){
   tween(.5,t=>{f.o=1-(1-t)**3;f.gap=f.o});progress((plated+1)/LEVEL.fruits.length);
   later(.95,()=>{const n=plated++,x0=f.x,y0=f.y,tx=W*(.17+n*.22),ty=H*.24;tween(.5,t=>{t=ease(t);f.x=mix(x0,tx,t);f.y=mix(y0,ty,t);f.k=mix(1,(n===2?31:n===3?34:26)*U/(f.r*.78),t)},spawnFruit)});
 }
+const saveBook=()=>{try{localStorage.setItem('forge.book',JSON.stringify({made,best}))}catch(e){}};
+function grade(){const k=knife;
+  $('title').textContent=k.crack>0?'有故事的刀':k.score>=92?'名刀出炉':k.score>=78?'好刀':k.score>=60?'趁手的刀':'练手刀';
+  $('title').textContent+=` ${k.score}分`}
 function finish(){
   busy=true;progress(1);mode='end';$('say').classList.add('off');chime();const k=knife,sc=k.score;
   if(k.chip)k.score=Math.max(20,k.score-6);
-  made++;const old=best[steel.id]|0;best[steel.id]=Math.max(old,k.score);try{localStorage.setItem('forge.book',JSON.stringify({made,best}))}catch(e){}
-  $('title').textContent=k.crack>0?'有故事的刀':k.score>=92?'名刀出炉':k.score>=78?'好刀':k.score>=60?'趁手的刀':'练手刀';
-  $('title').textContent+=` ${k.score}分`;
+  made++;const old=best[steel.id]|0;best[steel.id]=Math.max(old,k.score);saveBook();grade();
+  if(window.Plat){window.Plat.stop();if(k.score>=92)window.Plat.happy()}
   const look=steel.id==='dam'?PATTERNS[k.pat]:steel.id==='1095'?(k.ham>.8?'水淬刃纹':k.ham?'淡刃纹':'没有刃纹'):steel.id==='5160'?'黑皮刀背':steel.id==='aebl'?'镜面':'拉丝面';
   $('sub').textContent=`${steel.name}，${look}${SHAPES[k.shape].n}，${WOODS[k.wood][0]}柄${old&&k.score>old?'，新纪录':''}。`;
   $('stats').innerHTML=[['硬度',(k.hrc-40)/27*100,k.hrc.toFixed(1)+' HRC'],['锋利',k.sharp,Math.round(k.sharp)],['耐用',k.keep,Math.round(k.keep)],['韧性',k.tough,Math.round(k.tough)],['防锈',k.rust,Math.round(k.rust)]].map(([n,v,s])=>`<span>${n}</span><i><b style="width:${clamp(v,3,100)}%"></b></i><span>${s}</span>`).join('');
   const l=k.loss[0];$('log').textContent=`${k.hardC}°C 淬火，${bath.name}，回火 ${k.temper}°C，锻打 ${k.heats} 火。`+(l[0]>4?l[1]+'。':k.chip?'这种钢硬而脆，劈硬物会崩。':'每一步火候都对。');
-  $('end').classList.add('show');
+  $('end').classList.add('show');syncBonus();
   glide(home('show'),.9,()=>{tween(1,t=>{quality.sweep=mix(-.3,1.4,t)},()=>{quality.sweep=-1});tone(2093,1.2,.07);tone(3136,.9,.03,'sine',.05)})}
 
 // ------------------------------------------------------------ 画面零件

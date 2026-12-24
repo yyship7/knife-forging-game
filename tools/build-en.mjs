@@ -9,7 +9,7 @@ const tr=[
 ['hreflang="en" href="en/"','hreflang="zh-CN" href="../"'],['href="en/" lang="en">English<','href="../" lang="zh-CN">中文<'],
 ['family=Ma+Shan+Zheng','family=Grenze+Gotisch:wght@600'],[/font:400 (\d+px\/[\d.]+) "Ma Shan Zheng","Kaiti SC","STKaiti",KaiTi,serif/g,'font:600 $1 "Grenze Gotisch",Georgia,serif'],
 ['aria-label="声音开关"','aria-label="Sound on or off"'],
-['用什么淬火？','Quench in what?'],['挑一块钢','Pick your steel'],['钢不同，火候不同，磨出来也不同。','Each one forges and polishes differently.'],['>再锻一把<','>Forge another<'],
+['用什么淬火？','Quench in what?'],['挑一块钢','Pick your steel'],['钢不同，火候不同，磨出来也不同。','Each one forges and polishes differently.'],['>再锻一把<','>Forge another<'],['🎬 精修刀口 +5 分','🎬 Master polish +5'],
 ["['烧红','按住，给炉子鼓风']","['Heat','Hold to pump the bellows']"],["['锤打','点刀身，或按住不放']","['Hammer','Tap the blade, or just hold']"],
 ["['淬火加热','再烧一次，这回要准']","['Reheat','Hit the exact heat this time']"],["['淬火','往下拖，一口气浸到底']","['Quench','Drag down in one plunge']"],["['回火','按住慢慢烤，看颜色']","['Temper','Hold gently, watch the color']"],
 ["['打磨','上下推磨石']","['Grind','Rub the stone up and down']"],["['擦亮','一把擦到底']","['Polish','Wipe it in one long stroke']"],["['试刀','划开它']","['Cut test','Swipe to slice']"],["['抱歉','这台设备的浏览器画不出这个游戏']","['Sorry','This browser can’t draw the game']"],
