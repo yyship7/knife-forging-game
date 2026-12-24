@@ -22,7 +22,7 @@ const tr=[
 ["'主厨刀'","'chef’s knife'"],["'三德刀'","'santoku'"],["'尖刀'","'utility knife'"],
 ["['流水纹','梯纹','雨滴纹','扭转纹']","['flowing-pattern','ladder-pattern','raindrop-pattern','twist-pattern']"],
 ["'胡桃木'","'walnut'"],["'黄杨木'","'boxwood'"],["'乌木'","'ebony'"],["'花梨木'","'rosewood'"],
-['往下拖，夹进铝板','Drag down between the plates'],
+['往下拖，夹进铝板','Drag it between the plates'],
 ['${steel.name}冷得慢也能淬硬。','${steel.name} hardens even when cooled slowly.'],['${steel.name}容易淬硬，冷太快反而会裂。','${steel.name} hardens easily. Cool it too fast and it cracks.'],['1095 必须冷得快。水出的刃纹最漂亮，油更保险。','1095 must cool fast. Water gives the best hamon, oil is safer.'],['${steel.name}要冷得快，又怕太猛。','${steel.name} needs a fast quench, but not a brutal one.'],
 ['磁铁失灵','Magnet lets go'],['太热了，松手让它落一落','Too hot, let go for a moment'],['火色到了，稳住','Good color, hold it there'],['到了，点按着稳住','That’s it, tap to hold it'],['再吹一点','A little more air'],
 ['快了，盯着颜色','Close now, watch the color'],['浅麦黄，松手','Pale straw, let go'],['过了，刀会变软','Too far, the edge will soften'],

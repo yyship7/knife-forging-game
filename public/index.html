@@ -531,7 +531,7 @@ function flourish(next,wait=.55){ // 每步做完：一道光扫过 + 清脆一�
 let down=false,mx=0,my=0,lx=0,ly=0,lastHit=0,hammer={t:9,x:0,y:0},pid=null;
 const at=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button'))return;audio();if(pid!==null&&e.pointerId!==pid&&down)return;
+  if(e.target.closest('button,a'))return;audio();if(pid!==null&&e.pointerId!==pid&&down)return;
   pid=e.pointerId;[mx,my]=at(e);lx=mx;ly=my;down=true;idle=0;try{stage.setPointerCapture(pid)}catch(_){}
   if(busy)return;
   if(mode==='heat'||mode==='harden')blow=Math.min(1,blow+.2);
